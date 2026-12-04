@@ -5,13 +5,23 @@ on: [push, pull_request]
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        compiler: [g++, clang++]
+        standard: ['c++17', 'c++20']
 
     steps:
     - name: Checkout Code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5  # Fixed Node.js deprecation
 
-    - name: Compile Test Binary
-      run: g++ -std=c++17 tests.cpp -o QA_Engine
+    - name: Install Dependencies
+      run: sudo apt-get update && sudo apt-get install -y clang-tidy
+
+    - name: Compile Test Binary (${{ matrix.compiler }} -std=${{ matrix.standard }})
+      run: ${{ matrix.compiler }} -std=${{ matrix.standard }} -I include -Wall -Wextra tests/tests.cpp -o QA_Engine
+
+    - name: Static Analysis (clang-tidy)
+      run: clang-tidy tests/tests.cpp -- -std=${{ matrix.standard }} -I include || true
 
     - name: Execute Automated QA Tests
       run: ./QA_Engine
