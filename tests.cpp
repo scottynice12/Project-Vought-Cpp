@@ -1,26 +1,33 @@
 #include <iostream>
 #include <cassert>
-#include "main.cpp"
+#include "vought_validator.h"
 
 int main() {
-    std::cout << "🧪 Running Vought Automated Suite...\n";
+    std::cout << "🧪 Running Vought Automated QA Suite...\n\n";
 
-    // Test 1: Valid Balanced Profile (Should Pass)
-    assert(VoughtValidator::validateSubject("Noir", 2, 3, 2) == true);
-    std::cout << "✅ Test 1 Passed: Valid profile accepted.\n";
+    // COMPILE-TIME VALIDATION
+    // If this fails, the code won't even compile!
+    static_assert(VoughtValidator::validateSubject("Noir", 2, 3, 2), 
+                  "Compile-time check: Noir must be valid");
+    static_assert(!VoughtValidator::validateSubject("Homelander", 4, 4, 4), 
+                  "Compile-time check: Overallocated Homelander must fail");
 
-    // Test 2: Overallocated Profile (Should Fail)
-    assert(VoughtValidator::validateSubject("Homelander", 4, 4, 4) == false);
-    std::cout << "✅ Test 2 Passed: Overallocated profile blocked.\n";
+    // RUNTIME TESTS
+    // Test 1: Valid Balanced Profile
+    assert(VoughtValidator::validateSubject("Noir", 2, 3, 2));
+    std::cout << "✅ [PASS] Test 1: Valid balanced profile accepted.\n";
 
-    // Test 3: Name Too Long (Should Fail)
-    assert(VoughtValidator::validateSubject("SuperLongNameHere", 2, 3, 2) == false);
-    std::cout << "✅ Test 3 Passed: Invalid name lengths blocked.\n";
+    // Test 2: Overallocated Profile
+    assert(!VoughtValidator::validateSubject("Homelander", 4, 4, 4));
+    std::cout << "✅ [PASS] Test 2: Overallocated profile correctly blocked.\n";
 
-     // Test 4: Below Minimum Boundary Check (Should Fail)
-    assert(VoughtValidator::validateSubject("A-Train", 0, 4, 3) == false);
-    std::cout << "✅ Test 4 Passed: Invalid low boundary stats blocked.\n";
+    // Test 3: Name Length Boundary
+    assert(!VoughtValidator::validateSubject("SuperLongNameHere", 2, 3, 2));
+    std::cout << "✅ [PASS] Test 3: Invalid name length (>10 chars) blocked.\n";
 
+    // Test 4: Lower Stat Boundary
+    assert(!VoughtValidator::validateSubject("A-Train", 0, 4, 3));
+    std::cout << "✅ [PASS] Test 4: Sub-minimum stat value (0) blocked.\n";
 
     std::cout << "\n🎉 ALL QA CHECKS PASSED SUCCESSFULLY!\n";
     return 0;
